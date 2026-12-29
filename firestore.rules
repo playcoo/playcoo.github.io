@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // one document per player: three nests, each a save count and the save itself
+    match /pigeons/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function nest(n) { return n.keys().hasOnly(['r', 'd']) && n.r is int && n.r >= 0 && n.d is string && n.d.size() < 200000; }
+      function fits(x) { return x.keys().hasOnly(['n0', 'n1', 'n2']) && nest(x.n0) && nest(x.n1) && nest(x.n2); }
+      allow read, delete: if mine();
+      allow create, update: if mine() && fits(request.resource.data);
+    }
+  }
+}
