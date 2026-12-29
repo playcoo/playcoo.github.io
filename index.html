@@ -3612,6 +3612,8 @@ void main(){
     tier = 1;
     fall = 0;
     downed = 0;
+    /** when somebody last bombed it from the air */
+    bombed = -999;
     burn = 0;
     burnD = 0;
     shock = 0;
@@ -4702,7 +4704,9 @@ void main(){
       const v = Math.hypot(e.vx, e.vy / YS);
       if (e.rig !== "drone") e.play(v < 0.25 ? idleOf(e) : e.z > e.fall + 8 ? "glide" : v > 1.35 ? "run" : "walk", 0.7 + v * 0.25);
     };
-    if (e.aggro && (p.dead || g.tick - e.lastHit > 90 && !(g.boss && !e.camp) && (d > 560 || e.camp && Math.hypot(e.x - e.hx, e.y - e.hy) > 520 && d > 260))) {
+    const ring = !!g.pit?.on && !e.camp && !p.dead;
+    if (ring) e.aggro ||= 1;
+    if (e.aggro && (p.dead || g.tick - e.lastHit > 90 && !(g.boss && !e.camp) && !ring && (d > 560 || e.camp && Math.hypot(e.x - e.hx, e.y - e.hy) > 520 && d > 260))) {
       e.aggro = 0;
       e.cd = 60;
     }
@@ -18396,6 +18400,7 @@ void main(){
     "▲": "0044eev",
     "▼": "0vee440",
     "✓": "0112ic8",
+    "à": "84e1fhf",
     "â": "4ae1fhf",
     "é": "24ehvge",
     "É": "8vgugv0",
@@ -18405,7 +18410,7 @@ void main(){
     "→": "042v240",
     "∞": "00aLa00".toLowerCase()
   };
-  var TINY = { A: "25755", B: "65656", C: "34443", D: "65556", E: "74647", F: "74644", G: "34553", H: "55755", I: "72227", J: "11152", K: "55655", L: "44447", M: "57755", N: "65555", O: "25552", P: "65644", Q: "25563", R: "65655", S: "34216", T: "72222", U: "55557", V: "55552", W: "55775", X: "55255", Y: "55222", Z: "71247", 0: "75557", 1: "26227", 2: "71747", 3: "71317", 4: "55711", 5: "74717", 6: "74757", 7: "71122", 8: "75757", 9: "75717", ".": "00002", ",": "00024", "+": "02720", "-": "00700", "/": "11244", "%": "51245", "!": "22202", ":": "02020", "'": "22000", "?": "71202", "♥": "05720", "★": "27250", "∞": "02520", "▲": "02700", "▼": "00720", "×": "05250" };
+  var TINY = { A: "25755", B: "65656", C: "34443", D: "65556", E: "74647", F: "74644", G: "34553", H: "55755", I: "72227", J: "11152", K: "55655", L: "44447", M: "57755", N: "65555", O: "25552", P: "65644", Q: "25563", R: "65655", S: "34216", T: "72222", U: "55557", V: "55552", W: "55775", X: "55255", Y: "55222", Z: "71247", 0: "75557", 1: "26227", 2: "71747", 3: "71317", 4: "55711", 5: "74717", 6: "74757", 7: "71122", 8: "75757", 9: "75717", ".": "00002", ",": "00024", "+": "02720", "-": "00700", "/": "11244", "%": "51245", "!": "22202", ":": "02020", "'": "22000", "?": "71202", "♥": "05720", "★": "27250", "∞": "02520", "▲": "02700", "▼": "00720", "×": "05250", "(": "24442", ")": "21112", '"': "55000", "&": "25257", "#": "57575", "=": "07070", "<": "12421", ">": "42124", "*": "05250", "…": "00005" };
   var Font = class {
     constructor(r) {
       this.r = r;
@@ -18434,6 +18439,7 @@ void main(){
         mk2("bold", c2, rows, 5, true);
       }
       for (const c2 in TINY) mk2("tiny", c2, [...TINY[c2]].map((q) => +q), 3, false);
+      for (const id of ["main", "bold", "tiny"]) mk2(id, "™", [117, 39, 37, 0, 0, ...id === "tiny" ? [] : [0, 0]], 7, false);
     }
     r;
     g = { main: /* @__PURE__ */ new Map(), bold: /* @__PURE__ */ new Map(), tiny: /* @__PURE__ */ new Map() };
@@ -22673,7 +22679,7 @@ void main(){
       resDesc: "Builds with every hit. Faster and harder as it fills. Getting hit spills it.",
       master: "squab",
       ranks: ["Untrained", "Flapper", "Brawler", "Bruiser", "Disciple", "Adept", "Black Belt", "Sifu", "Grandmaster", "Living Legend", "FIST OF THE NORTH PARK"],
-      feats: [{ rank: 3, name: "The Long Breath", desc: "Land a 25-hit combo.", key: "combo", need: 25 }, { rank: 6, name: "Feet Never Touch", desc: "Hit one enemy 10 times before it lands.", key: "juggle", need: 10 }, { rank: 9, name: "Water, My Friend", desc: "Perfect-dodge 5 attacks without being hit.", key: "dodgeRow", need: 5 }],
+      feats: [{ rank: 3, name: "The Long Breath", desc: "Land a 25-hit combo.", key: "combo", need: 25 }, { rank: 6, name: "Feet Never Touch", desc: "Hit one enemy 6 times before it lands. Light, Heavy to launch it, then hold Thousand Pecks.", key: "juggle", need: 6 }, { rank: 9, name: "Water, My Friend", desc: "Dash out of 4 attacks in a row, just before they land, without being hit.", key: "dodgeRow", need: 4 }],
       form: "ULTRA INSTINCT",
       formDesc: "Your body coos on its own. Auto-dodge, afterimages, every blow a shockwave.",
       blurb: "Close range. Juggles, palms, cancels everything into everything. Rewards never being touched.",
@@ -22741,7 +22747,7 @@ void main(){
       resDesc: "Every spell raises it. Hotter hits harder. At 100 you catch fire: huge damage, half harm taken, slowly cooking.",
       master: "cinders",
       ranks: ["Room Temperature", "Mild", "Medium", "Smouldering", "Pyromancer", "Hot", "Extra Hot", "Inferno", "Hellkite", "Solar", "THE PHOENIX"],
-      feats: [{ rank: 3, name: "Barbecue", desc: "Have 3 enemies burning at once.", key: "blaze", need: 3 }, { rank: 6, name: "Self-Immolation", desc: "Overheat and land 15 hits before you cool down.", key: "overhits", need: 15 }, { rank: 9, name: "City Ordinance 451", desc: "Have 7 enemies burning at once.", key: "blaze", need: 7 }],
+      feats: [{ rank: 3, name: "Barbecue", desc: "Have 3 enemies burning at once.", key: "blaze", need: 3 }, { rank: 6, name: "Self-Immolation", desc: "Overheat and land 15 hits before you cool down.", key: "overhits", need: 15 }, { rank: 9, name: "City Ordinance 451", desc: "Have 6 enemies burning at once. The Pit has plenty.", key: "blaze", need: 6 }],
       form: "PHOENIX",
       formDesc: "Death is a phase you go through. Usually once per fight.",
       blurb: "Area damage. Burns stack, corpses explode, and you are often one of the things on fire.",
@@ -22764,7 +22770,7 @@ void main(){
       resDesc: "Fills when you kill, and when you eat trash. Ammunition. We will not elaborate.",
       master: "plop",
       ranks: ["House-Trained", "Nuisance", "Dribbler", "Marksman", "Bombardier", "Biohazard", "Carpet Bomber", "Superfund Site", "Plague Dove", "Extinction Event", "THE GREAT FLUSHENING"],
-      feats: [{ rank: 3, name: "Civic Duty", desc: "Splat 3 pedestrians.", key: "civic", need: 3 }, { rank: 6, name: "Precision Bombing", desc: "Kill an enemy from two screens... fine, from very high up.", key: "highkill", need: 1 }, { rank: 9, name: "Weapon of Mass", desc: "Hit 8 enemies with one bomb.", key: "multi", need: 8 }],
+      feats: [{ rank: 3, name: "Civic Duty", desc: "Splat 3 pedestrians.", key: "civic", need: 3 }, { rank: 6, name: "Precision Bombing", desc: "Finish an enemy by bombing it from the air. Flap, then attack.", key: "highkill", need: 1 }, { rank: 9, name: "Weapon of Mass", desc: "Hit 4 enemies with one bomb. The Pit has plenty.", key: "multi", need: 4 }],
       form: "PLAGUE DOVE",
       formDesc: "The forecast is brown.",
       blurb: "Air superiority. Fight from above, leave the ground uninhabitable, apologise to nobody.",
@@ -22787,7 +22793,7 @@ void main(){
       resDesc: "Shatter what you freeze and keep the pieces. They orbit you: each one blunts a hit, or leaves with your next heavy.",
       master: "brrnard",
       ranks: ["Room Temperature", "Chilly", "Nippy", "Frostbitten", "Snowbird", "Cold Shoulder", "Blizzard", "Permafrost", "Glacial", "Ice Age", "ABSOLUTE ZERO"],
-      feats: [{ rank: 3, name: "Brain Freeze", desc: "Have 3 enemies frozen solid at once.", key: "frozen", need: 3 }, { rank: 6, name: "Fragile, This Way Up", desc: "Shatter 4 enemies within 8 seconds.", key: "shatterRow", need: 4 }, { rank: 9, name: "Ice Age", desc: "Have 7 enemies frozen solid at once.", key: "frozen", need: 7 }],
+      feats: [{ rank: 3, name: "Brain Freeze", desc: "Have 3 enemies frozen solid at once.", key: "frozen", need: 3 }, { rank: 6, name: "Fragile, This Way Up", desc: "Shatter 4 enemies within 8 seconds.", key: "shatterRow", need: 4 }, { rank: 9, name: "Ice Age", desc: "Have 5 enemies frozen solid at once. The Pit has plenty.", key: "frozen", need: 5 }],
       form: "THE EMPEROR",
       formDesc: "You have stopped flying. You have started marching. It is winter now, everywhere, because you said so.",
       blurb: "Control. Chill them, freeze them solid, then hit them once and sweep up. The pieces guard you.",
@@ -22810,7 +22816,7 @@ void main(){
       resDesc: "Drawn out by every hit, let go by every death. Spent on bringing your victims back, on your side this time.",
       master: "croak",
       ranks: ["Among The Living", "Sceptic", "Medium", "Medium Rare", "Haunting", "Necrocooer", "Poltergoose", "Grave Concern", "Soul Train", "Ferrybird", "THE FEATHER REAPER"],
-      feats: [{ rank: 3, name: "Full House", desc: "Have 3 ghosts at your side at once.", key: "ghosts", need: 3 }, { rank: 6, name: "A Mile In Their Shoes", desc: "Hit 8 enemies while wearing another one.", key: "worn", need: 8 }, { rank: 9, name: "Rush Hour", desc: "Hit 6 enemies with one Last Train Home. The Pit has plenty.", key: "train", need: 6 }],
+      feats: [{ rank: 3, name: "Full House", desc: "Have 3 ghosts at your side at once.", key: "ghosts", need: 3 }, { rank: 6, name: "A Mile In Their Shoes", desc: "Land 6 hits while wearing somebody else.", key: "worn", need: 6 }, { rank: 9, name: "Rush Hour", desc: "Hit 3 enemies with one Last Train Home. The Pit has plenty.", key: "train", need: 3 }],
       form: "PSYCHOPOMP",
       formDesc: "Everyone you ever pecked is here. They are on your side now. It is a little awkward.",
       blurb: "Summoner. Haunt them, drop them, and they get back up working for you. Also you can wear people.",
@@ -22833,7 +22839,7 @@ void main(){
       resDesc: "Refills faster when you stand still. Lifting spends it. The more you have, the harder you hit.",
       master: "ovum",
       ranks: ["Empty-Headed", "Headache", "Spoon Bender", "Levitator", "Mentalist", "Telepath", "Mind Over Batter", "Overthinker", "Big Brain", "Bigger Brain", "THE THIRD EYEBROW"],
-      feats: [{ rank: 3, name: "Bowling", desc: "Hold Heavy to lift an enemy. Throw it into 2 others.", key: "bowling", need: 2 }, { rank: 6, name: "Look, No Wings", desc: "Have 5 enemies in the air at once. The Pit has plenty.", key: "aloft", need: 5 }, { rank: 9, name: "Event Horizon", desc: "Catch 7 enemies in one Hole In The Bagel.", key: "horizon", need: 7 }],
+      feats: [{ rank: 3, name: "Bowling", desc: "Hold Heavy to lift an enemy. Throw it into 2 others.", key: "bowling", need: 2 }, { rank: 6, name: "Look, No Wings", desc: "Have 4 enemies in the air at once. Try Elevator Pitch in The Pit.", key: "aloft", need: 4 }, { rank: 9, name: "Event Horizon", desc: "Catch 5 enemies in one Hole In The Bagel. The Pit has plenty.", key: "horizon", need: 5 }],
       form: "GALAXY BRAIN",
       formDesc: "You have had a thought. It is now everybody's problem.",
       blurb: "Grab anybody, throw them at anybody else. When you run out of anybody, throw the street.",
@@ -22901,7 +22907,7 @@ void main(){
       resDesc: "Hits save them up. Full, your next heavy stops the clock for everybody else.",
       master: "cuckoo",
       ranks: ["Late", "Running Late", "On Time", "Punctual", "Five Minutes Early", "Daylight Saver", "Timekeeper", "Ahead Of Their Time", "Out Of Their Time", "Father Of Time", "GRANDFATHER TIME"],
-      feats: [{ rank: 3, name: "Time Out", desc: "Stop the clock, and land 8 hits before it starts again.", key: "owed", need: 8 }, { rank: 6, name: "Return Journey", desc: "Hit 6 times with one gear. Charge it fully and throw it at a crowd.", key: "gearhits", need: 6 }, { rank: 9, name: "Everything At Once", desc: "Land 25 hits before the clock starts again. Bread Time gives you longest.", key: "owed", need: 25 }],
+      feats: [{ rank: 3, name: "Time Out", desc: "Stop the clock, and land 8 hits before it starts again.", key: "owed", need: 8 }, { rank: 6, name: "Return Journey", desc: "Hit 10 enemies with a gear on its way back to you.", key: "gearback", need: 10 }, { rank: 9, name: "Everything At Once", desc: "Land 25 hits before the clock starts again. Bread Time gives you longest.", key: "owed", need: 25 }],
       form: "GRANDFATHER TIME",
       formDesc: "You have gears now. Everybody can hear them.",
       blurb: "Everything you do happens twice. Save up enough seconds and the whole street stops, except you. Then it all lands at once.",
@@ -22947,7 +22953,7 @@ void main(){
       resDesc: "Shooting drains it. Hitting people up close fills it, and so does standing very still.",
       master: "normal",
       ranks: ["Suspicious", "Prototype", "Field Test", "Wiretap", "Asset", "Black Budget", "Plausibly Deniable", "Eyes Only", "Weapons Platform", "Redacted", "MECHA-COO"],
-      feats: [{ rank: 3, name: "Fire And Forget", desc: "Hold a heavy attack until 5 missiles are locked on, then let go. They can all be for the same person.", key: "salvo", need: 5 }, { rank: 6, name: "Paperwork", desc: "Stamp 15 enemies, all told. The stamp is the last light attack up close.", key: "stamped", need: 15 }, { rank: 9, name: "Never There", desc: "Defeat 40 enemies with something that shoots, all told.", key: "remote", need: 40 }],
+      feats: [{ rank: 3, name: "Fire And Forget", desc: "Hold a heavy attack until 5 missiles are locked on, then let go. They can all be for the same person.", key: "salvo", need: 5 }, { rank: 6, name: "Paperwork", desc: "Stamp 6 enemies, all told. The stamp is the last light attack up close.", key: "stamped", need: 6 }, { rank: 9, name: "Never There", desc: "Defeat 40 enemies with something that shoots, all told.", key: "remote", need: 40 }],
       form: "MECHA-COO",
       formDesc: "The feathers were a panel. Under the panel there are more panels. Three small ones follow you about.",
       blurb: "Birds are government drones. You had honestly never checked. Guns when they are far away, a stamp when they are close, missiles for everybody, and a satellite.",
@@ -25894,7 +25900,6 @@ void main(){
     g.rpg.deed(g, "halted", null);
   };
   var cog = (g, p, ang, i, dmg, sp) => {
-    let hits = 0;
     const R3 = g.rpg.ramp(P8), T4 = 19 + i * 3;
     return g.shoot({ x: p.x + Math.cos(ang) * 14, y: p.y + Math.sin(ang) * 14 * YS, z: p.z + 13, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp * YS, kind: "cog", ramp: R3, size: i, r: [10, 21, 33][i] * p.b.area, life: 130, pierce: 99, src: p, data: { back: 0, i }, hit: { dmg, path: P8, kb: 1.4, stop: i ? 2 : 1, str: i, poise: 3 + i * 3, kind: "area" }, step(g2, q) {
       if (!q.data.back) {
@@ -25920,11 +25925,12 @@ void main(){
       if (q.t % 6 === 0) g2.sfx("ratchet", 0.16 + i * 0.06, 1.5 - i * 0.25);
       if (i && q.t % 3 === 0) g2.fx.at(q.y + 2).sparks(q.x, q.y - 3, 1 + i, "gold", 3, -Math.PI / 2, 2, 12, 0.2);
     }, onHit(g2, q, a) {
-      hits++;
       g2.sfx("gearhit", 0.5, 1 + g2.rng.next() * 0.2 - i * 0.15);
       g2.fx.at(a.y + 1).sparks(a.x, a.cy, 5 + i * 3, "gold", 5, Math.atan2(q.vy, q.vx), 1.2, 14, 0.2);
-      if (q.data.back) g2.rpg.deed(g2, "backhand", a);
-      g2.rpg.feat("gearhits", hits);
+      if (q.data.back) {
+        g2.rpg.deed(g2, "backhand", a);
+        g2.rpg.feat("gearback", 1, true);
+      }
     } });
   };
   var bong = (g, x, y, r, v = 1) => {
@@ -27082,7 +27088,10 @@ void main(){
       void g;
     },
     killed(g, p) {
-      if (p.b.rank[P9] > 0) g.rpg.feat("untouched", ++p.lim.streak);
+      if (p.b.rank[P9] > 0) {
+        g.rpg.feat("untouched", ++p.lim.streak);
+        g.rpg.row("untouched", p.lim.streak);
+      }
     },
     form(g, p, t, pw, R3) {
       if (t < 40) return;
@@ -28958,7 +28967,7 @@ void main(){
     } });
   };
   var redact = (g, x, y, z, life = 26) => thing(g, { x: x + g.rng.range(-7, 7), y: y + 6, z: z + g.rng.range(4, 30), kind: "redacted", ramp: "coal", life, own: true, data: { i: g.rng.int(0, 2) } });
-  var cap2 = (p) => Math.min(8, 1 + Math.floor(p.res[P12] / 13)) + p.b.locks;
+  var cap2 = (p) => Math.max(5, Math.min(8, 1 + Math.floor(p.res[P12] / 13))) + p.b.locks;
   var DRONE = {
     neut: "stanceStorm",
     charge: "channel",
@@ -28985,7 +28994,8 @@ void main(){
       }
     },
     light(g, p, i, ang0, reach, sp, R3) {
-      const fin = i === 3, a1 = p.aimAng(g, 250), near2 = g.foes(p.x, p.y, NEAR, p.z + 14, 60).find((t) => Math.abs(((gang(p, t) - ang0) % TAU + TAU * 1.5) % TAU - Math.PI) < 1.1);
+      let fin = i === 3;
+      const a1 = p.aimAng(g, 250), near2 = g.foes(p.x, p.y, NEAR, p.z + 14, 60).find((t) => Math.abs(((gang(p, t) - ang0) % TAU + TAU * 1.5) % TAU - Math.PI) < 1.1);
       if (near2) {
         const D12 = [[13, 4, 10], [13, 4, 10], [17, 5, 15], [28, 5, 27]][i], ang2 = ang0;
         p.start("light", ["jab", "cross", "kick", "raise"][i], D12[0], (g2, p2, a) => {
@@ -29006,6 +29016,12 @@ void main(){
           p2.extra(g2, ang2, D12[2], P12);
         }, { spd: sp, ang: ang2, cancel: D12[0] - (fin ? 8 : 4), path: P12 });
         return;
+      }
+      const W3 = g.rpg.p.paths[P12];
+      if (fin && W3.rank >= 5 && !W3.feats.r6) {
+        fin = false;
+        p.chain = 3;
+        p.chainT = 150;
       }
       const ang = a1, N5 = fin ? 1 : i === 2 ? 3 : 2;
       p.start("light", fin ? "cast3" : i & 1 ? "cast2" : "cast1", fin ? 26 : 15, (g2, p2, a) => {
@@ -31168,6 +31184,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       }
       this.launched = 1;
       this.juggle++;
+      if (this.team === 1) g.rpg.feat("juggle", this.juggle);
       this.downed = 0;
       this.stun = 30;
       this.play("tumble", 1);
@@ -31881,9 +31898,9 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
             detonate(g3, s2.x, s2.y, r, R3);
             const L3 = g3.foes(s2.x, s2.y, r);
             for (const t of L3) {
+              t.bombed = g3.tick;
               g3.hurt(p2, t, { dmg: 70 * pow * (1 + load * 0.4), path: 4, slime: 4, kb: 6, up: 6, stop: 10, str: 3, kind: "area", ang: gang(s2, t), poise: 30, noblock: true });
               g3.rpg.deed(g3, "bombard", t);
-              if (t.dead) g3.rpg.feat("highkill", 1);
             }
             g3.rpg.feat("multi", L3.length);
             if (L3.length >= 3) g3.rpg.deed(g3, "multi", null, L3.length / 3);
@@ -31942,6 +31959,12 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
   var GUARDS = [8, 5, 6, 7, 11, 12, 10, 9];
   var NEUTRAL = ["idle", "stanceFist", "stanceStorm", "stanceBlade", "stanceFlame", "stanceFilth"];
   var NEUT = (s2) => KITS[s2]?.neut ?? NEUTRAL[s2 + 1];
+  var covers = (t, x, y) => {
+    const dx = x - t.x, dy = (y - t.y) / YS, d = Math.hypot(dx, dy);
+    if (t.kind === "circle") return d < t.r + 8;
+    const a = Math.atan2(Math.sin(Math.atan2(dy, dx) - t.ang), Math.cos(Math.atan2(dy, dx) - t.ang));
+    return t.kind === "cone" ? d < t.r + 8 && Math.abs(a) < t.w + 0.15 : Math.cos(a) * d > -14 && Math.cos(a) * d < t.r + 8 && Math.abs(Math.sin(a) * d) < t.w * 0.6 + 10;
+  };
   var Player = class extends Actor {
     /** until this tick, only this Path is allowed to finish anybody small off: while there is a lesson to be learned, nobody else's lightning gets the pins */
     mercy = 0;
@@ -31965,6 +31988,8 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     parryT = 0;
     parryRow = 0;
     dodgeRow = 0;
+    /** ticks until a last-moment dash is known to have worked */
+    close = 0;
     buf = {};
     held = 0;
     press = 0;
@@ -32181,6 +32206,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       if (this.take("form")) g.rpg.ascend(g);
       if (this.take("brk")) g.rpg.breakthrough(g);
       if (this.take("heal")) g.rpg.useSeed(g);
+      if (this.close > 0 && --this.close === 0) this.slipped(g);
       if (this.dash > 0) {
         this.dashStep(g);
       } else if (this.act) this.actStep(g, spd);
@@ -32282,6 +32308,10 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     }
     // ================================================================ dash
     startDash(g) {
+      if (this.close <= 0) {
+        const L3 = g.teles.filter((t) => !t.friendly && t.life - t.t <= 16 && covers(t, this.x, this.y));
+        if (L3.length) this.close = Math.max(...L3.map((t) => t.life - t.t)) + 4;
+      }
       const b = this.b;
       const s2 = Math.hypot(this.mx, this.my) > 0.2;
       this.dashAng = s2 ? Math.atan2(this.my, this.mx) : this.face > 0 ? 0 : Math.PI;
@@ -32672,12 +32702,12 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     }
     /** ballistic blob of the good stuff */
     glob(g, x, y, dmg, r, size, puddle = false, from, cl2 = true) {
-      const o = from ?? { x: this.x + this.face * 8, y: this.y, z: this.z + 18 }, T4 = clamp(Math.hypot(x - o.x, y - o.y) / 6 + 6, 9, 40), g0 = 0.3, R3 = g.rpg.ramp(4), b = this.b;
+      const up2 = this.z > 26, o = from ?? { x: this.x + this.face * 8, y: this.y, z: this.z + 18 }, T4 = clamp(Math.hypot(x - o.x, y - o.y) / 6 + 6, 9, 40), g0 = 0.3, R3 = g.rpg.ramp(4), b = this.b;
       g.shoot({ x: o.x, y: o.y, z: o.z, vx: (x - o.x) / T4, vy: (y - o.y) / T4, vz: (-o.z + 0.5 * g0 * T4 * (T4 + 1)) / T4, g: g0, kind: "glob", ramp: R3, r: 9, life: 120, size, src: this, hit: { dmg: 0.01, path: 4, quiet: true, stop: 0 }, onHit: (g2, q) => {
         q.dead = true;
-      }, onEnd: (g2, q) => this.splat(g2, q.x, q.y, q.z, dmg, r, size, puddle || g2.rng.next() < 0.25, cl2 && b.cluster > 0) });
+      }, onEnd: (g2, q) => this.splat(g2, q.x, q.y, q.z, dmg, r, size, puddle || g2.rng.next() < 0.25, cl2 && b.cluster > 0, up2) });
     }
-    splat(g, x, y, z, dmg, r, size, puddle, cluster) {
+    splat(g, x, y, z, dmg, r, size, puddle, cluster, up2 = false) {
       const R3 = g.rpg.ramp(4), fx = g.fx.at(y), b = this.b;
       r *= b.area;
       g.sfx("splat", 0.7, 0.9 + g.rng.next() * 0.3);
@@ -32693,13 +32723,14 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         }
       }
       const L3 = g.foes(x, y, r, z + 8, 40);
-      for (const t of L3) g.hurt(this, t, { dmg, path: 4, slime: 1.4, kb: 1.6, up: size > 24 ? 2.4 : 0, str: size > 24 ? 2 : 1, ang: gang({ x, y }, t), kind: "area", stop: 2 });
+      up2 ||= this.z > 26;
+      for (const t of L3) {
+        if (up2) t.bombed = g.tick;
+        g.hurt(this, t, { dmg, path: 4, slime: 1.4, kb: 1.6, up: size > 24 ? 2.4 : 0, str: size > 24 ? 2 : 1, ang: gang({ x, y }, t), kind: "area", stop: 2 });
+      }
       if (L3.length >= 3) g.rpg.deed(g, "multi", null, L3.length / 3);
       g.rpg.feat("multi", L3.length);
-      if (this.z > 26) for (const t of L3) {
-        g.rpg.deed(g, "bombard", t);
-        if (t.dead && this.z > 60) g.rpg.feat("highkill", 1);
-      }
+      if (up2) for (const t of L3) g.rpg.deed(g, "bombard", t);
       g.life.splat(x, y, z, r);
       g.breakProps(x, y, r * 0.7, 4, z);
       if (puddle) g.zone({ x, y, r: r * 1.05, kind: "slime", life: 200 * (1 + b.puddle), dps: 5, ramp: R3, v });
@@ -33148,13 +33179,19 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       }
       if (!dot && h2.dmg < 1e5 && g.rpg.flag("act2")) d = Math.min(d, this.max * (src?.big ? 0.5 : 0.36));
       this.hp -= d;
-      if (d > 0) this.lim.streak = 0;
+      if (d > 0) {
+        if (this.lim.streak) g.rpg.row("untouched", 0);
+        this.lim.streak = 0;
+      }
       if (!dot) {
         this.combo = Math.floor(this.combo * 0.5);
         this.comboT = Math.min(this.comboT, 60);
         this.snow = 0;
+        if (this.parryRow) g.rpg.row("parryRow", 0);
+        if (this.dodgeRow) g.rpg.row("dodgeRow", 0);
         this.parryRow = 0;
         this.dodgeRow = 0;
+        this.close = 0;
         this.style *= 0.5;
         if (!b.keepFlow) this.res[0] *= 0.5;
         g.rpg.wasHit(g, d);
@@ -33186,19 +33223,25 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       if (this.hp <= 0) this.die(g, src, h2);
       return d;
     }
+    /** out of the way in time, with or without the slow motion: both count towards a row of them */
+    slipped(g) {
+      this.close = 0;
+      this.dodgeRow++;
+      g.rpg.feat("dodgeRow", this.dodgeRow);
+      g.rpg.row("dodgeRow", this.dodgeRow);
+    }
     perfectDodge(g, src) {
       const b = this.b;
       this.perf = 150;
       this.inv = Math.max(this.inv, 26);
       g.slow = 46 * (1 + b.dodgeTime);
-      this.dodgeRow++;
+      this.slipped(g);
       g.fx.flash(13166847, 0.16);
       this.afterimage(g, 16777215, 26);
       g.fx.at(this.y).ring(this.x, this.cy, 40, "white", 14, 2);
       g.fx.text > 1 && g.fx.note("perfect dodge", this.x, this.sy - 40, 14217471, 44);
       g.sfx("dodge");
       g.rpg.deed(g, "dodge", src);
-      g.rpg.feat("dodgeRow", this.dodgeRow);
       this.res[0] = Math.min(100, this.res[0] + 25);
       this.asc = Math.min(100, this.asc + 4);
       if (b.dodgeTime) for (let k = 0; k < 4; k++) this.cds[k] = Math.max(0, this.cds[k] - 180 * b.dodgeTime);
@@ -33224,6 +33267,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       g.rpg.deed(g, "parry", src);
       g.rpg.feat("parry", 1, true);
       g.rpg.feat("parryRow", this.parryRow);
+      g.rpg.row("parryRow", this.parryRow);
       this.res[2] = Math.min(100, this.res[2] + 34);
       this.asc = Math.min(100, this.asc + 4);
       if (b.parryCd) for (let k = 0; k < 4; k++) this.cds[k] = Math.max(0, this.cds[k] - 60 * b.parryCd);
@@ -35938,10 +35982,12 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     rp.save();
   };
   var LOCKS = [3, 5, 7];
+  var lock2 = (rp) => Math.max(3, (LOCKS[n(rp, LIMIT2)] ?? 0) - Math.floor(rp.flag("tm_limit") / 3));
   var touched = (g) => {
     const rp = g.rpg;
     if (rp.streak && st2(rp, LIMIT2) === 1) {
-      rp.pips = { n: 0, need: LOCKS[n(rp, LIMIT2)] ?? 0, t: g.tick };
+      if (rp.streak > 1) rp.set("tm_limit", rp.flag("tm_limit") + 1);
+      rp.pips = { n: 0, need: lock2(rp), t: g.tick };
       g.sfx("drag", 0.35, 1.6);
     }
     rp.streak = 0;
@@ -35949,13 +35995,14 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
   var felled = (g) => {
     const rp = g.rpg, k = n(rp, LIMIT2);
     if (st2(rp, LIMIT2) !== 1 || k >= LOCKS.length) return;
-    const need = LOCKS[k];
+    const need = lock2(rp);
     rp.streak++;
     rp.pips = { n: rp.streak, need, t: g.tick };
     g.sfx("ready", 0.35, 0.8 + rp.streak / need * 0.7);
     if (rp.streak < need) return;
     rp.streak = 0;
     rp.set("tn_limit", k + 1);
+    rp.set("tm_limit", 0);
     g.sfx("feat", 0.8);
     g.sfx("shatter", 0.4, 1.5);
     const p = g.player, left = LOCKS.length - k - 1;
@@ -36008,7 +36055,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     step: (rp, home) => {
       if (!st2(rp, LIMIT2)) return { t: "Something in The Under is rattling", s: PATHS[LIMIT2].earn.how, ...home };
       const k = n(rp, LIMIT2);
-      return k >= LOCKS.length ? { t: "The lunchbox is unlocked", s: "Go back to the old platform in The Under and open it.", ...home } : { t: `Padlock ${k + 1} of ${LOCKS.length}: ${rp.streak}/${LOCKS[k]} untouched`, s: `Beat ${LOCKS[k]} enemies in a row without being touched. Anywhere will do. You are on ${rp.streak}.` };
+      return k >= LOCKS.length ? { t: "The lunchbox is unlocked", s: "Go back to the old platform in The Under and open it.", ...home } : { t: `Padlock ${k + 1} of ${LOCKS.length}: ${rp.streak}/${lock2(rp)} untouched`, s: `Beat ${lock2(rp)} enemies in a row without being touched. Anywhere will do. You are on ${rp.streak}.` };
     },
     use(g, q) {
       const rp = g.rpg, c2 = PATHS[LIMIT2].color, B6 = (lines, opts) => rp.ui.open("dialog", box(LIMIT2, "A LUNCHBOX", "It is rattling.", lines, opts));
@@ -36019,7 +36066,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         begin(g, LIMIT2);
         return null;
       } }, bye]);
-      if (k < LOCKS.length) return B6([`"Still here. ${["Three padlocks", "Two padlocks", "One padlock"][k]} left. ${LOCKS[k]} in a row, please, and no touching. ${rp.streak ? `You are on ${rp.streak}.` : "You are on none."}"`], [{ label: "I am working on it", f: () => null }]);
+      if (k < LOCKS.length) return B6([`"Still here. ${["Three padlocks", "Two padlocks", "One padlock"][k]} left. ${lock2(rp)} in a row, please, and no touching. ${rp.streak ? `You are on ${rp.streak}.` : "You are on none."}"`], [{ label: "I am working on it", f: () => null }]);
       B6(['"Stand back. I have been working on my entrance."'], [{ label: "Open the lunchbox", c: c2, f: () => {
         release(g, q);
         return null;
@@ -36390,6 +36437,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
 
   // src/game/rpg.ts
   var price = (n2) => [0, 80, 180, 320, 500][n2] ?? 500 + (n2 - 4) * 160;
+  var CROWD = /* @__PURE__ */ new Set(["blaze", "multi", "frozen", "train", "aloft", "horizon", "hollow", "trample", "bowling", "worn"]);
   var ANYHOW = /* @__PURE__ */ new Set(["combo", "struck", "struckTotal", "overhits", "civic", "highkill", "shatterRow", "ghosts", "untouched", "jackpot", "feverkill", "onaroll", "rexed", "remote"]);
   var Rpg = class {
     constructor(p) {
@@ -36608,15 +36656,31 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
           if (f.key !== key || P13.feats["r" + f.rank]) continue;
           const k = "v_" + key;
           P13.feats[k] = add2 ? (P13.feats[k] ?? 0) + v : Math.max(P13.feats[k] ?? 0, v);
-          if (P13.feats[k] >= f.need && P13.rank >= f.rank - 1) {
-            P13.feats["r" + f.rank] = 1;
-            this.ui.later(`Feat: ${f.name}`, PATHS[i].color);
-            this.g.sfx("feat");
-            this.g.fx.at(this.g.player.y).confetti(this.g.player.x, this.g.player.sy - 20, 30, 5);
-            this.gain(i, rankCost(P13.rank) * 0.12);
-            this.dirty = true;
-          }
         }
+      }
+      this.settle();
+    }
+    /** a lesson learned early still counts: nobody stands at a wall that says 25/25. Asked after every feat, and again after every new rank and every load */
+    settle() {
+      for (let i = 0; i < NP; i++) {
+        const P13 = this.p.paths[i];
+        if (P13.rank < 1) continue;
+        for (const f of PATHS[i].feats) {
+          if (P13.feats["r" + f.rank] || P13.rank < f.rank - 1 || (P13.feats["v_" + f.key] ?? 0) < f.need) continue;
+          P13.feats["r" + f.rank] = 1;
+          this.ui.later(`Feat: ${f.name}`, PATHS[i].color);
+          this.g.sfx("feat");
+          this.g.fx.at(this.g.player.y).confetti(this.g.player.x, this.g.player.sy - 20, 30, 5);
+          this.gain(i, rankCost(P13.rank) * 0.12);
+          this.dirty = true;
+        }
+      }
+    }
+    /** a lesson that wants several in a row: little locks over the pigeon, so it is never a guess how far along you are */
+    row(key, n2) {
+      for (let i = 0; i < NP; i++) {
+        const f = this.p.paths[i].rank > 0 ? this.blockedBy(i) : null;
+        if (f?.key === key) this.pips = { n: Math.min(n2, f.need), need: f.need, t: this.g.tick };
       }
     }
     addFeat(key, n2) {
@@ -36732,6 +36796,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
           this.blazeCd = 240;
           this.deed(g, "blaze", null, n2 / 3);
         }
+        this.settle();
         this.ready = this.canBreak();
       }
       if (g.tick % 60 === 0) this.p.time++;
@@ -36756,6 +36821,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       const e = t, id = e.def?.id;
       this.stat("kills");
       felled(g);
+      if (g.tick - t.bombed < 150) this.feat("highkill", 1);
       this.p.seen["k:" + id] = (this.p.seen["k:" + id] ?? 0) + 1;
       this.quest("kill", id);
       if (!env && t !== g.boss) {
@@ -37571,9 +37637,30 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       }
     }
     // ================================================================ The Pit
+    /** anyone who has been out of reach for a while, over the wall or behind the seats, is thrown back in by the crowd: the wave is waiting for them */
+    strays(g, A2) {
+      const pl = g.player;
+      for (const e of g.actors) {
+        if (e.team !== 1 || e.dead || e.gone || !e.data) continue;
+        const D12 = e.data;
+        D12.out = gd(e, pl) > 330 ? (D12.out ?? 0) + 1 : 0;
+        if (D12.out < 20 || e.z > 60) continue;
+        D12.out = 0;
+        const a = Math.atan2(A2.y - pl.y, A2.x - pl.x), x = pl.x + Math.cos(a) * 170, y = pl.y + Math.sin(a) * 170 * 0.72, ok = !g.map.blocked(x, y, 0, e.r + 4, true);
+        g.fx.at(e.y).dust(e.x, e.y, 10, 0, "dust", 16);
+        e.x = ok ? x : A2.x;
+        e.y = ok ? y : A2.y;
+        e.vx = e.vy = e.vz = 0;
+        if (!e.fly) e.z = 150;
+        g.sfx("swoosh", 0.6, 0.8);
+        e.aggro = 1;
+      }
+    }
     pit(g) {
       const P13 = g.pit, A2 = g.map.arenas[0];
       if (!P13.on || g.player.dead) return;
+      if (g.tick % 15 === 0) this.strays(g, A2);
+      const st3 = g.player.stance, full = st3 >= 0 && CROWD.has(this.blockedBy(st3)?.key ?? "");
       const alive = g.actors.filter((a) => a.team === 1 && !a.dead).length;
       if (P13.left <= 0 && alive === 0) {
         if (P13.t++ === 0 && P13.wave > 0) {
@@ -37593,11 +37680,11 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         if (P13.t > 170) {
           P13.wave++;
           P13.t = 0;
-          P13.left = Math.min(16, 3 + Math.floor(P13.wave * 1.2));
-          g.ui.banner(`WAVE ${P13.wave}`, P13.wave % 5 === 0 ? "Somebody big is stretching" : g.rng.pick(["The crowd wants a wing", "Bets are closed", "No biting. Pecking is fine.", "Try to die facing the seats"]), 12876543);
+          P13.left = Math.min(16, Math.max(full ? 10 : 0, 3 + Math.floor(P13.wave * 1.2)));
+          g.ui.banner(`WAVE ${P13.wave}`, full ? "You wanted a crowd. This is a crowd." : P13.wave % 5 === 0 ? "Somebody big is stretching" : g.rng.pick(["The crowd wants a wing", "Bets are closed", "No biting. Pecking is fine.", "Try to die facing the seats"]), 12876543);
           g.sfx("bell");
         }
-      } else if (P13.left > 0 && g.tick % 22 === 0 && alive < 7) {
+      } else if (P13.left > 0 && g.tick % (full ? 9 : 22) === 0 && alive < (full ? 10 : 7)) {
         const tier = clamp(1 + Math.floor(P13.wave / 2.2), 1, 8), all = tier < 2 ? ["sparrow", "squirrel", "gull"] : tier < 4 ? ["gull", "rat", "crow", "chicken", "raccoon", "drone"] : ["thug", "commuter", "cat", "kestrel", "owl", "raccoon", "crow", "drone"];
         const a = g.rng.next() * 6.28, boss = P13.wave % 5 === 0 && P13.left === 1;
         g.spawnAt(boss ? "raccoon" : g.rng.pick(all), A2.x + Math.cos(a) * A2.r * 0.8, A2.y + Math.sin(a) * (A2.ry ?? A2.r) * 0.8, tier, boss || P13.wave > 6 && g.rng.next() < 0.12);
@@ -37806,7 +37893,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         pl.buffT = 60 * 300;
       };
       const pouch = this.flag("pouch"), muf = this.flag("muffin"), mc = Math.round(110 * Math.pow(1.45, muf));
-      return D12([g.rng.pick(["Fresh out the van! The van is also the oven!", "Everything's made with love and whatever was in the crate.", "Bun Voyage! That's the name AND the health warning!"])], [buy("Mystery Muffin", "Draft an extra Instinct. Nobody knows what is in it. Price rises.", mc, () => {
+      return D12([g.rng.pick(["Fresh out the van! The van is also the oven!", "Everything's made with love and whatever was in the crate.", "Bun Voyage! That's the name AND the health warning!"])], [buy("Mystery Muffin", "Draft an extra Instinct. Price rises.", mc, () => {
         this.set("muffin", muf + 1);
         g.after(10, () => this.ui.open("draft", { path: pl.stance, cards: this.roll(pl.stance), boss: true }));
         return "It's warm. It's humming. Enjoy!";
@@ -40380,6 +40467,15 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     text(s2, x, y, c2 = C5.cream, id = "main", al = 0) {
       this.f.draw(s2, x, y, c2, id, { al });
     }
+    /** one line that has to go in w: the ordinary letters if they fit, the small ones if they do not */
+    fit(s2, x, y, w, c2 = C5.cream, id = "main") {
+      const ok = this.f.width(s2, id) <= w;
+      this.f.draw(s2, x, ok ? y : y + 1, c2, ok ? id : "tiny");
+    }
+    /** a paragraph that has to go in this many lines, in the small letters if it must */
+    snug(s2, x, y, w, c2, max) {
+      return this.f.wrap(s2, w).length <= max ? this.para(s2, x, y, w, c2, 9) : this.para(s2, x, y, w, c2, 7, "tiny");
+    }
     para(s2, x, y, w, c2 = C5.cream, lh = 10, id = "main", max = 99) {
       const L3 = this.f.wrap(s2, w, id);
       L3.slice(0, max).forEach((l, i) => this.f.draw(l, x, y + i * lh, c2, id));
@@ -40416,9 +40512,11 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         tx += o.icon.w + 2;
       }
       const lc = o.off ? C5.faint : f ? 16777215 : o.c ?? C5.cream;
-      const ty = o.sub ? y + 4 : y + Math.round((h2 - 7) / 2);
-      this.f.draw(label2, tx, ty, lc, o.big ? "bold" : "main", { al: o.al ?? 0 });
-      if (o.sub) this.f.wrap(o.sub, w - 14 - (o.icon?.w ?? 0), "main").slice(0, Math.floor((h2 - 12) / 9)).forEach((l, i) => this.f.draw(l, tx, ty + 10 + i * 9, C5.dim, "main", { al: o.al ?? 0 }));
+      const ty = o.sub ? y + (o.snug ? 2 : 4) : y + Math.round((h2 - 7) / 2);
+      const room = w - (o.al === 1 ? 6 : 12) - (o.icon ? o.icon.w + 2 : 0) - (o.right ? this.f.width(o.right) + 6 : 0), id2 = o.big && this.f.width(label2, "bold") <= room ? "bold" : this.f.width(label2) <= room ? "main" : "tiny";
+      this.f.draw(label2, tx, id2 === "tiny" ? ty + 1 : ty, lc, id2, { al: o.al ?? 0 });
+      if (o.sub && o.snug) this.f.draw(o.sub, tx, ty + 9, C5.dim, this.f.width(o.sub) <= w - 14 ? "main" : "tiny", { al: o.al ?? 0 });
+      else if (o.sub) this.f.wrap(o.sub, w - 14 - (o.icon?.w ?? 0), "main").slice(0, Math.floor((h2 - 12) / 9)).forEach((l, i) => this.f.draw(l, tx, ty + 10 + i * 9, C5.dim, "main", { al: o.al ?? 0 }));
       if (o.right) this.f.draw(o.right, x + w - 7, y + Math.round((h2 - 7) / 2), o.off ? C5.faint : C5.gold, "main", { al: 2 });
       if (ok) {
         if (o.off) {
@@ -40647,6 +40745,11 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       this.hot = g.fx.hot;
       this.world(g);
       if (this.hidden) return;
+      if (this.boss && this.boss.t > 6 && this.boss.t < 176) {
+        this.bigText(g, W3, H3);
+        if (k.d.mode === "touch") this.touch(g);
+        return;
+      }
       if (!this.hot && !this.ban) {
         this.waitT -= dt;
         if (this.news.length) {
@@ -40701,6 +40804,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       r.spr(k.crumbR, x + 4, 29 - (this.crumbT > 8 ? 1 : 0));
       f.draw(fmt(this.crumbs), x + 14, 29, this.crumbT > 0 ? 16777215 : C5.gold, "main", { out: C5.ink });
       f.draw(`${rp.sum ? threatName(rp.sum).toUpperCase() : "JUST A PIGEON"} ${rp.sum || ""}`, 7, 41, C5.dim, "tiny", { out: C5.ink });
+      if (full) return;
       const own = PATHS.map((p2) => p2.id).filter((i) => P13.paths[i].rank > 0), show = own.length <= 5 ? own : own.filter((i) => P13.stance.includes(i) || rp.ready.includes(i) || this.warm[i] > 0).slice(0, 7);
       let y = 52;
       for (let i = 0; i < PATHS.length; i++) {
@@ -40716,7 +40820,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         if (bl) {
           r.spr(k.lockR, 73, y + 1);
           const ft = rp.blockedBy(i);
-          if (ft && g.combat < 60 && !g.boss) {
+          if (ft && g.combat < 60 && !g.boss && !this.dist && !this.ban) {
             const got = P13.paths[i].feats["v_" + ft.key] ?? 0;
             y += 10;
             let line = "";
@@ -40754,7 +40858,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         if (asc) {
           const full2 = p.asc >= 100 || p.form >= 0, v = p.form >= 0 ? p.formT / (60 * (rp.b.rank[s2] >= 10 ? 22 : 13)) : p.asc / 100;
           k.vfx(28 /* Arc */, bx + 14, by + 14, 25, 25, clamp(v, 0, 1), RAMP[full2 && (k.t * 6 | 0) % 2 ? "white" : rp.ramp(s2)], 1, 0, 2.4);
-          if (full2 && p.form < 0) {
+          if (full2 && p.form < 0 && !touch) {
             const kw = k.act("form", bx + 9, by - 12);
             f.draw("ASCEND", bx + 12 + kw, by - 10, 16777215, "tiny", { out: C5.ink });
           }
@@ -40776,7 +40880,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       }
       this.combo(g, W3);
       this.top(g, mv2, W3, full);
-      this.toastsDraw(W3, H3);
+      this.toastsDraw(g, W3, H3);
       this.bigText(g, W3, H3);
       if (this.saveT > 0 && !(this.hot && this.text < 2)) {
         this.saveT -= dt;
@@ -40849,13 +40953,14 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     touch(g) {
       const k = this.k, d = k.d, W3 = k.W, H3 = k.H, r = k.r;
       const B6 = [["light", W3 - 40, H3 - 40, 21, "PECK"], ["heavy", W3 - 84, H3 - 28, 16, "HEAVY"], ["jump", W3 - 30, H3 - 86, 16, "FLAP"], ["dash", W3 - 74, H3 - 66, 15, "DASH"], [g.near ? "use" : "guard", W3 - 112, H3 - 58, 14, g.near ? "TALK" : "GUARD"], ["pause", W3 - 86, 16, 11, "II"], ["map", W3 - 86, 42, 11, "MAP"], ["swap", W3 - 136, H3 - 19, 15, "SWAP"], ["heal", 92, H3 - 16, 11, "SEED"]];
-      if (g.rpg.ready.length) B6.push(["break", W3 / 2, H3 - 66, 16, "BREAK"]);
-      if (g.player.asc >= 100) B6.push(["form", W3 / 2 - 44, H3 - 66, 14, "ASCEND"]);
+      const calm = !this.boss;
+      if (calm && g.rpg.ready.length) B6.push(["break", W3 / 2, H3 - 74, 16, "BREAK"]);
+      if (calm && g.player.asc >= 100) B6.push(["form", W3 / 2 - 44, H3 - 74, 14, "ASCEND"]);
       const T4 = [[W3 - 20, H3 - 118], [W3 - 48, H3 - 112], [W3 - 76, H3 - 100], [W3 - 104, H3 - 88]];
       d.shown = B6.map((b) => ({ id: b[0], x: b[1], y: b[2], r: b[3] }));
       for (const [a, x, y, R3, l] of B6) {
         if (a === "swap") {
-          if (g.rpg.p.stance[1] >= 0) k.f.draw(l, x, y - 21, 16777215, "tiny", { al: 1, out: C5.ink });
+          if (calm && g.rpg.p.stance[1] >= 0) k.f.draw(l, x, y - 21, 16777215, "tiny", { al: 1, out: C5.ink });
           continue;
         }
         const on = d.held(a) || a === "heavy" && !!g.player.execTarget(g) && (k.t * 6 | 0) % 2 === 0;
@@ -40940,7 +41045,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       r.rect(ax - 2, ay - 2, 5, 5, C5.ink);
       r.rect(ax - 1, ay - 1, 3, 3, 7139440);
       f.draw(g.district.name, x + w + 1, y + h2 + 4, C5.cream, "tiny", { al: 2, out: C5.ink });
-      if (this.showGoal && g.combat < 60) {
+      if (this.showGoal && g.combat < 60 && !(this.dist && W3 < 520)) {
         let yy = y + h2 + 13;
         for (const G6 of L3) {
           const c2 = G6.c ?? C5.gold;
@@ -40996,15 +41101,19 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       if (px > W3 - 150 && py > H3 - 40) return;
       k.r.sprR(k.arrowR, px, py, a + Math.PI / 2, 2, 2, 0.9, c2);
     }
-    toastsDraw(W3, H3) {
-      const f = this.k.f;
+    /** a line or two at the bottom. On a phone they keep to the middle, and above BREAK and ASCEND when those are up */
+    toastsDraw(g, W3, H3) {
+      const f = this.k.f, touch = this.k.d.mode === "touch", up2 = touch && (g.rpg.ready.length > 0 || g.player.asc >= 100);
       this.toasts = this.toasts.filter((t) => (t.t += this.k.dt) < 230);
-      let y = H3 - 66 - (this.toasts.length - 1) * 11;
-      for (const t of this.toasts) {
+      const L3 = this.toasts.map((t) => f.wrap(t.s, touch ? W3 - 256 : W3 - 24));
+      let y = H3 - (up2 ? 104 : 66) - (L3.reduce((a, l) => a + l.length, 0) - 1) * 11;
+      this.toasts.forEach((t, i) => {
         const a = t.t < 8 ? t.t / 8 : t.t > 205 ? (230 - t.t) / 25 : 1;
-        f.draw(t.s, W3 / 2, y + Math.round((1 - Math.min(1, t.t / 8)) * 6), t.c, "main", { al: 1, out: C5.ink, a });
-        y += 11;
-      }
+        for (const l of L3[i]) {
+          f.draw(l, W3 / 2, y + Math.round((1 - Math.min(1, t.t / 8)) * 6), t.c, "main", { al: 1, out: C5.ink, a });
+          y += 11;
+        }
+      });
     }
     bigText(g, W3, H3) {
       const k = this.k, r = k.r, f = k.f, dt = k.dt;
@@ -41030,13 +41139,13 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         d.t += dt;
         if (d.t > 200) this.dist = null;
         else {
-          const a = d.t < 14 ? d.t / 14 : d.t > 176 ? (200 - d.t) / 24 : 1, e = 1 - Math.pow(1 - Math.min(1, d.t / 22), 3), y = H3 * 0.15;
-          f.draw(d.d.name, W3 / 2 - (1 - e) * 60, y, 16777215, "bold", { al: 1, sc: 3, grad: 16767120, out: C5.ink, a });
-          const w = f.width(d.d.sub);
+          const a = d.t < 14 ? d.t / 14 : d.t > 176 ? (200 - d.t) / 24 : 1, e = 1 - Math.pow(1 - Math.min(1, d.t / 22), 3), y = H3 * 0.15, touch = k.d.mode === "touch", sc = f.width(d.d.name, "bold", 3) / 2 > W3 / 2 - (touch ? 101 : 84) ? 2 : 3;
+          f.draw(d.d.name, W3 / 2 - (1 - e) * 60, y + (sc < 3 ? 6 : 0), 16777215, "bold", { al: 1, sc, grad: 16767120, out: C5.ink, a });
+          const L3 = f.wrap(d.d.sub, W3 - 176), w = Math.max(...L3.map((l) => f.width(l))), y2 = y + 24 + L3.length * 10;
           r.rect(W3 / 2 - w / 2 * e - 8, y + 30, w * e + 16, 1, C5.gold, a);
-          f.draw(d.d.sub, W3 / 2 + (1 - e) * 60, y + 34, C5.cream, "main", { al: 1, out: C5.ink, a });
+          L3.forEach((l, i) => f.draw(l, W3 / 2 + (1 - e) * 60, y + 34 + i * 10, C5.cream, "main", { al: 1, out: C5.ink, a }));
           const D12 = g.rpg.danger(d.d);
-          if (D12) f.draw(D12[0], W3 / 2, y + 46, D12[1], "main", { al: 1, out: C5.ink, a });
+          if (D12) f.draw(D12[0], W3 / 2, y2 + 12, D12[1], "main", { al: 1, out: C5.ink, a });
         }
       }
       if (this.boss) {
@@ -41048,8 +41157,9 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
           r.rect(0, 0, W3, h2, 525582);
           r.rect(0, H3 - h2, W3, h2, 525582);
           const e = 1 - Math.pow(1 - Math.min(1, Math.max(0, b.t - 8) / 14), 3), x = -200 + e * 224 + b.t * 0.06;
-          k.slab(x - 14, H3 - 82, f.width(b.n, "bold", 3) + 34, 28, 12593208, o * 0.92);
-          f.draw(b.n, x, H3 - 79, 16777215, "bold", { sc: 3, grad: 16765104, out: C5.ink, a: o });
+          const sc = f.width(b.n, "bold", 3) + 48 > W3 - (k.d.mode === "touch" ? 140 : 10) ? 2 : 3, up2 = sc < 3 && k.d.mode === "touch" ? 18 : 0;
+          k.slab(x - 14, H3 - 82 - up2, f.width(b.n, "bold", sc) + 34, 28, 12593208, o * 0.92);
+          f.draw(b.n, x, H3 - (sc < 3 ? 75 : 79) - up2, 16777215, "bold", { sc, grad: 16765104, out: C5.ink, a: o });
           f.draw(b.s, x + 6, H3 - 48, C5.cream, "main", { out: C5.ink, a: o });
         }
       }
@@ -42031,7 +42141,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       if (acct.on && B6("acct", acct.in ? "ACCOUNT" : "SIGN IN", C5.cream)) this.s.box.show();
       if (B6("how", "HOW TO PIGEON", C5.cream)) this.push("help");
       if (acct.in) k.f.draw(acct.line, 6, H3 - 12, acct.clash.size || acct.err || acct.waiting && !acct.busy ? 16756794 : C5.dim, "main", { out: C5.ink });
-      k.f.draw("v1.5.0", W3 - 6, H3 - 10, C5.faint, "tiny", { al: 2 });
+      k.f.draw("v1.5.1", W3 - 6, H3 - 10, C5.faint, "tiny", { al: 2 });
     }
     s_help(s2) {
       const k = this.k, W3 = k.W, f = k.f;
@@ -42056,24 +42166,28 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       void s2;
     }
     // ================================================================ slots
-    /** a pigeon's card: portrait, name, Paths, time */
-    nest(s2, key, p, x, y, w, on) {
-      const k = this.k, f = k.f;
-      k.bird(key, s2.data["l" + key] ??= lookOf(p.look, p.stance[0] === 2), "bird", on ? ["stanceFist", "stanceStorm", "stanceBlade", "stanceFlame", "stanceFilth"][p.stance[0]] ?? "coo" : "idle", x + w / 2 - 4, y + 92, 2);
-      f.draw(p.name, x + w / 2, y + 100, 16777215, "bold", { al: 1, out: C5.ink });
-      const sum = p.paths.reduce((a, q2) => a + q2.rank, 0);
-      f.draw(sum ? threatName(sum) : "Just a pigeon", x + w / 2, y + 114, C5.gold, "main", { al: 1 });
-      let q = 0;
-      const n2 = p.paths.filter((t) => t.rank > 0).length;
-      p.paths.forEach((t, j) => {
-        if (t.rank > 0) {
-          const X2 = x + w / 2 - n2 * 11 + q++ * 22;
-          k.r.spr(k.emb[j], X2, y + 126);
-          f.draw(String(t.rank), X2 + 16, y + 130, C5.cream, "tiny", { al: 1 });
-        }
+    /** how far the story is, for a pigeon that is not being played */
+    far(p) {
+      const two = !!p.flags.act2;
+      return p.flags["bread" + p.tier] ? "Bread is back" : `${STORY.filter((t) => t.act === (two ? 2 : 1) && p.slices.includes(t.id)).length}/4 ${two ? "ingredients" : "slices"}`;
+    }
+    /** a pigeon's card: portrait, name, every Path it has (in rows, however many that is), time, story. foot: one more line, if there is something to say */
+    nest(s2, key, p, x, y, w, h2, on, foot2) {
+      const k = this.k, f = k.f, cx = x + w / 2;
+      k.bird(key, s2.data["l" + key] ??= lookOf(p.look, p.stance[0] === 2), "bird", on ? ["stanceFist", "stanceStorm", "stanceBlade", "stanceFlame", "stanceFilth"][p.stance[0]] ?? "coo" : "idle", cx - 4, y + 87, 2);
+      f.draw(p.name, cx, y + 94, 16777215, f.width(p.name, "bold") > w - 8 ? "main" : "bold", { al: 1, out: C5.ink });
+      const own = PATHS.map((t) => t.id).filter((i) => p.paths[i]?.rank > 0), sum = own.reduce((a, i) => a + p.paths[i].rank, 0), step3 = own.some((i) => p.paths[i].rank > 9) ? 21 : 19, per = Math.max(1, Math.floor((w - 6) / step3)), rows = Math.max(1, Math.ceil(own.length / per)), each = Math.ceil(own.length / rows);
+      f.draw(sum ? threatName(sum) : "Just a pigeon", cx, y + 106, C5.gold, "main", { al: 1 });
+      const gap = rows > 2 ? 11 : 12;
+      own.forEach((i, j) => {
+        const r = Math.floor(j / each), n2 = Math.min(each, own.length - r * each), X2 = Math.round(cx - n2 * step3 / 2) + j % each * step3, Y2 = y + 117 + r * gap;
+        k.r.spr(k.emb[i], X2, Y2);
+        f.draw(String(p.paths[i].rank), X2 + 11, Y2 + 3, C5.cream, "tiny");
       });
-      f.draw(`${time(p.time)}  ${p.slices.length}/4 slices`, x + w / 2, y + 144, C5.dim, "main", { al: 1 });
-      if (p.tier) f.draw(`World ${p.tier + 1}`, x + w / 2, y + 155, 16751226, "main", { al: 1 });
+      const L3 = [[time(p.time) + (p.tier ? `  World ${p.tier + 1}` : ""), p.tier ? 16751226 : C5.dim], [this.far(p), C5.dim]], yy = y + 119 + rows * gap;
+      if (foot2) L3[yy + 32 < y + h2 ? 2 : 1] = foot2;
+      const y0 = Math.min(yy, y + h2 - 3 - L3.length * 10);
+      L3.forEach(([t, c2], i) => f.draw(t, cx, y0 + i * 10, c2, "main", { al: 1 }));
     }
     /** the same pigeon was played on two devices: pick, or keep both */
     s_twins(s2) {
@@ -42094,9 +42208,8 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         const x = x0 + j * (w + 16), h2 = k.hot("tw" + j, x, 54, w, 174);
         k.box(x, 54, w, 174, h2.f ? 3023430 : C5.panel, h2.f ? C5.gold : C5.line);
         k.vfx(24 /* Glow */, x + w / 2, 136, 100, 50, 0, RAMP.gold, 1, 0, 0.5, 0.5, 0, 0, false, 0.5);
-        this.nest(s2, "pv" + j, p, x, 54, w, h2.f);
+        this.nest(s2, "pv" + j, p, x, 54, w, 174, h2.f, p.time > (j ? here : c2).time ? ["played longer", C5.green] : void 0);
         f.draw(t, x + w / 2, 61, h2.f ? C5.gold : C5.dim, "main", { al: 1 });
-        if (p.time !== (j ? here : c2).time && p.time > (j ? here : c2).time) f.draw("played longer", x + w / 2, 216, C5.green, "main", { al: 1 });
         if (h2.ok) {
           end(a);
           return;
@@ -42122,9 +42235,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         k.box(x, y, w, 178, h2.f ? 3023430 : C5.panel, h2.f ? C5.gold : C5.line);
         k.vfx(24 /* Glow */, x + w / 2, y + 82, 100, 50, 0, RAMP[p ? "gold" : "void2"], 1, 0, 0.5, 0.5, 0, 0, false, 0.5);
         if (p) {
-          this.nest(s2, "pv" + i, p, x, y, w, h2.f);
-          if (this.s.acct.clash.has(i)) f.draw("2 VERSIONS", x + w / 2, y + 165, 16756794, "main", { al: 1 });
-          else if (h2.f) f.draw(s2.data.del === i ? "AGAIN TO DELETE" : "", x + w / 2, y + 165, C5.red, "main", { al: 1 });
+          this.nest(s2, "pv" + i, p, x, y, w, 178, h2.f, this.s.acct.clash.has(i) ? ["2 VERSIONS", 16756794] : h2.f && s2.data.del === i ? ["AGAIN TO DELETE", C5.red] : void 0);
           if (h2.f && k.nav.del) {
             if (s2.data.del === i) {
               Save.erase(i);
@@ -42246,7 +42357,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       const gi = Math.max(0, g.indexOf(this.s.settings.gore));
       const G6 = k.pick("gore", x, 218, w, "Deaths", gi, ["GORY", "CLEAN", "SILLY"]);
       if (G6 !== gi) this.s.setGore(g[G6]);
-      f.draw(["Giblets, feathers, regret. The intended experience.", "No blood, no gore. They poof.", "No blood. They pop, honk, become ducks."][G6], x + 4, 233, C5.dim);
+      k.fit(["Giblets, feathers, regret. The intended experience.", "No blood, no gore. They poof.", "No blood. They pop, honk, become ducks."][G6], x + 4, 233, w - 6, C5.dim);
       if (k.btn("go", W3 - 104, 246, 90, 18, "HATCH", { al: 1, big: true })) {
         k.d.typing = false;
         if (!p.name.trim()) p.name = "Pigeon";
@@ -42277,11 +42388,12 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       if (k.nav.tabL) ti = (ti + T4.length - 1) % T4.length;
       if (k.nav.tabR) ti = (ti + 1) % T4.length;
       let tx = 184;
+      const slim = T4.reduce((a, t) => a + f.width(t) + 10, tx) > W3 - 6, tf = slim ? "tiny" : "main";
       T4.forEach((t, i) => {
-        const w2 = f.width(t) + 9;
+        const w2 = f.width(t, tf) + (slim ? 8 : 9);
         const h2 = k.hot("tab" + i, tx, 32, w2, 13);
         k.r.rect(tx, 32, w2, 13, i === ti ? C5.gold : h2.f ? C5.line : C5.panel2);
-        f.draw(t, tx + 5, 35, i === ti ? C5.ink : C5.cream);
+        f.draw(t, tx + (slim ? 4 : 5), slim ? 36 : 35, i === ti ? C5.ink : C5.cream, tf);
         if (h2.ok) ti = i;
         tx += w2 + 1;
       });
@@ -42305,25 +42417,25 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         sc = clamp(sc + k.d.wheel * 2, 0, Math.max(0, A2.length - vis));
         s2.data.sc = sc;
         for (let i = sc; i < Math.min(A2.length, sc + vis); i++) {
-          const it = A2[i], own = it.cost === 0 && !it.deed || P13.owned.includes(it.id), eq = L3[key] === it.id, lock2 = !own && !!it.deed;
+          const it = A2[i], own = it.cost === 0 && !it.deed || P13.owned.includes(it.id), eq = L3[key] === it.id, lock3 = !own && !!it.deed;
           const ic = ti === 1 || ti === 2 ? this.icon(it.id, it.art?.p) : null;
-          const ok = k.btn("it" + i, x, y0 + (i - sc) * 15, w - 6, 14, lock2 ? "???" : it.name, { sel: eq, c: eq ? C5.gold : own ? void 0 : 12101840, right: eq ? "worn" : own ? "" : lock2 ? "locked" : `${it.cost}` });
+          const ok = k.btn("it" + i, x, y0 + (i - sc) * 15, w - 6, 14, lock3 ? "???" : it.name, { sel: eq, c: eq ? C5.gold : own ? void 0 : 12101840, right: eq ? "worn" : own ? "" : lock3 ? "locked" : `${it.cost}` });
           void ic;
-          if (ti === 0 && !lock2) {
+          if (ti === 0 && !lock3) {
             k.r.rect(x + w - 60, y0 + (i - sc) * 15 + 4, 7, 6, it.body[3]);
             k.r.rect(x + w - 53, y0 + (i - sc) * 15 + 4, 7, 6, it.n1[2]);
             k.r.rect(x + w - 46, y0 + (i - sc) * 15 + 4, 7, 6, it.n2[2]);
           }
           if (k.focus === "it" + i) {
             pv = { ...L3, [key]: it.id };
-            desc = lock2 ? it.deed : it.desc;
+            desc = lock3 ? it.deed : it.desc;
             if (ti === 4) s2.data.clip = "stanceBlade";
           }
           if (ok) {
             if (own) {
               L3[key] = it.id;
               k.sfx("swap", 0.5);
-            } else if (lock2) k.sfx("no");
+            } else if (lock3) k.sfx("no");
             else if (!shop) {
               this.s.hud.toast("Madame Plume sells that, in the plaza.");
               k.sfx("no");
@@ -42434,16 +42546,18 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       });
       const lastL = li >= d.lines.length - 1;
       if (lastL && full && d.opts?.length) {
-        const O2 = d.opts, rowH = O2.map((o) => o.sub ? 27 : 16);
+        const O2 = d.opts, ow = Math.min(270, W3 - 168), ox = W3 - ow - 14;
+        let rowH = O2.map((o) => o.sub ? 18 + 9 * f.wrap(o.sub, ow - 14).length : 16);
+        const snug = rowH.reduce((p, q) => p + q + 2, 0) > y - 18;
+        if (snug) rowH = O2.map((o) => o.sub ? 20 : 14);
         let yy = y - 14 - rowH.reduce((a, b) => a + b + 2, 0);
-        const ow = Math.min(270, W3 - 60), ox = W3 - ow - 14;
         if (!s2.data.o) {
           s2.data.o = 1;
           k.focus = "";
         }
         for (let i = 0; i < O2.length; i++) {
           const o = O2[i];
-          if (k.btn("o" + i, ox, yy, ow, rowH[i], o.label, { sub: o.sub, c: o.c, off: o.off })) {
+          if (k.btn("o" + i, ox, yy, ow, rowH[i], o.label, { sub: o.sub, snug, c: o.c, off: o.off })) {
             const r = o.f();
             if (r) {
               s2.data = { d: r };
@@ -42550,7 +42664,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     s_forget(s2) {
       const k = this.k, W3 = k.W;
       k.dimAll(0.85);
-      this.head("LET IT GO", "Dr Nest will help you forget one Instinct, then draft another");
+      this.head("LET IT GO", "Forget one Instinct, then draft another");
       const id = this.grid(s2, 20, 44, W3 - 180, 190);
       if (id.f) this.card(CARD[id.f], W3 - 146, 46, 126, 160, true, this.s.g.rpg.p.cards[id.f]);
       if (id.ok) {
@@ -42564,7 +42678,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
     grid(s2, x, y, w, h2) {
       const k = this.k, P13 = this.s.g.rpg.p, ids = Object.keys(P13.cards).filter((i) => CARD[i]).sort((a, b) => CARD[b].r - CARD[a].r || CARD[a].path - CARD[b].path);
       let F3 = "", ok = "";
-      const cw = Math.floor(w / Math.floor(w / 88));
+      const cw = Math.floor(w / Math.floor(w / 100));
       const per = Math.floor(w / cw), rows = Math.floor(h2 / 18);
       let sc = s2.data.gsc ?? 0;
       const fi = ids.findIndex((i) => "g" + i === k.focus);
@@ -42581,8 +42695,12 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         k.r.rect(X2 + 1, Y2 + 1, cw - 4, 14, 1774633);
         if (c2.path >= 0) k.r.spr(k.emb[c2.path], X2 + 2, Y2 + 3);
         else k.r.spr(k.starR, X2 + 3, Y2 + 4);
-        const short = k.f.wrap(nm, cw - 32)[0];
-        k.f.draw(short, X2 + 15, Y2 + 5, C5.cream);
+        const room = cw - 20 - (P13.cards[id] > 1 ? k.f.width(`${P13.cards[id]}`) + 4 : 0);
+        if (k.f.width(nm) <= room) k.f.draw(nm, X2 + 15, Y2 + 5, C5.cream);
+        else {
+          const L3 = k.f.wrap(nm, room, "tiny");
+          L3.forEach((l, j) => k.f.draw(l, X2 + 15, Y2 + (L3.length > 1 ? 3 + j * 6 : 6), C5.cream, "tiny"));
+        }
         if (P13.cards[id] > 1) k.f.draw(`${P13.cards[id]}`, X2 + cw - 5, Y2 + 5, C5.gold, "main", { al: 2 });
         if (q.f) F3 = id;
         if (q.ok) ok = id;
@@ -42635,35 +42753,39 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       let y = y0 + 6;
       const X2 = x + 8, iw = lw - 20;
       f.draw(D12.name, X2, y, D12.color, "bold");
-      f.draw(p.rank ? `RANK ${p.rank}  ${D12.ranks[Math.min(10, p.rank)]}` : D12.earn ? "HAS TO BE EARNED" : "NOT LEARNED YET", X2 + iw, y, p.rank ? C5.cream : D12.earn ? C5.gold : C5.faint, "main", { al: 2 });
+      const rk = p.rank ? `RANK ${p.rank}  ${D12.ranks[Math.min(10, p.rank)]}` : D12.earn ? "HAS TO BE EARNED" : "NOT LEARNED YET", rt = f.width(rk) > iw - f.width(D12.name, "bold") - 6;
+      f.draw(rk, X2 + iw, rt ? y + 1 : y, p.rank ? C5.cream : D12.earn ? C5.gold : C5.faint, rt ? "tiny" : "main", { al: 2 });
       y += 11;
       const need = rankCost(Math.max(1, p.rank)), bl = rp.blockedBy(sel);
       if (p.rank && p.rank < 10) k.bar(X2, y, iw - 2, 3, p.insight / need, bl && p.insight >= need ? 9206944 : D12.color, 16777215);
       else r.rect(X2, y + 1, iw, 1, p.rank ? C5.gold : C5.line);
       y += 7;
-      y = k.para(`${D12.res}: ${D12.resDesc}`, X2, y, iw, C5.dim, 9, "main", 2) + 3;
-      s2.data.ty = y - 4;
+      y = k.snug(`${D12.res}: ${D12.resDesc}`, X2, y, iw, C5.dim, 2) + 3;
       if (!p.rank && D12.earn) {
+        s2.data.ty = y - 4;
         this.earned(s2, sel, X2, y, iw, y0);
         return this.vitals(x, y0, w, lw);
       }
-      f.draw("What teaches it", X2, y, C5.gold);
-      y += 10;
-      const ds = DEEDS.filter((d) => d.path === sel).slice(0, 4), dw = Math.max(...ds.map((d) => f.width(d.name))) + 8;
-      for (const d of ds) {
-        f.draw(d.name, X2, y, C5.cream);
-        f.draw(f.wrap(d.desc, iw - dw)[0], X2 + dw, y, C5.dim);
-        y += 9;
-      }
-      y += 1;
-      const ft = D12.feats.find((q) => q.rank >= Math.max(1, p.rank) && !p.feats["r" + q.rank]);
+      const ft = D12.feats.find((q) => q.rank >= Math.max(1, p.rank) && !p.feats["r" + q.rank]), wall2 = !!ft && p.rank === ft.rank;
       if (ft && p.rank) {
         const v = p.feats["v_" + ft.key] ?? 0;
-        k.para(`${p.rank === ft.rank ? "LOCKED until" : `Rank ${ft.rank} feat`}: ${ft.desc}${ft.need > 1 ? ` (${Math.min(ft.need, Math.floor(v))}/${ft.need})` : ""}`, X2, y, iw, p.rank === ft.rank ? 16756794 : C5.dim, 9, "main", Math.max(1, Math.round((y0 + 112 - y) / 9)));
-      } else k.para(p.rank ? `${D12.form}: ${D12.formDesc}` : D12.blurb, X2, y, iw, p.rank ? C5.gold : C5.dim, 9, "main", Math.max(1, Math.floor((y0 + 90 - y) / 9)));
+        y = k.snug(`${wall2 ? "LOCKED until" : `Rank ${ft.rank} feat`}: ${ft.desc}${ft.need > 1 ? ` (${Math.min(ft.need, Math.floor(v))}/${ft.need})` : ""}`, X2, y, iw, wall2 ? 16756794 : C5.dim, 3);
+      } else y = k.snug(p.rank ? `${D12.form}: ${D12.formDesc}` : D12.blurb, X2, y, iw, p.rank ? C5.gold : C5.cream, 3);
+      y += 3;
+      const ds = DEEDS.filter((d) => d.path === sel).slice(0, clamp(Math.floor((y0 + (p.rank ? 111 : 84) - y - 10) / 9), 0, 4)), dw = Math.max(0, ...ds.map((d) => f.width(d.name))) + 8;
+      s2.data.ty = p.rank ? Math.min(y - 4, y0 + 99) : y0 + 83;
+      if (ds.length > (p.rank ? 0 : 1)) {
+        f.draw("What teaches it", X2, y, C5.gold);
+        y += 10;
+        for (const d of ds) {
+          f.draw(d.name, X2, y, C5.cream);
+          k.fit(d.desc, X2 + dw, y, iw - dw, C5.dim);
+          y += 9;
+        }
+      }
       if (!p.rank) {
         f.draw(NPC_NAMES[D12.master][0], X2, y0 + 86, D12.color);
-        f.draw(rp.flag("proved") ? rp.whereMaster(sel) : "Gregory knows where", X2, y0 + 96, C5.cream);
+        f.draw(rp.flag("proved") ? rp.whereMaster(sel) : "Gregory knows where", X2, y0 + 98, C5.cream);
       }
       s2.data.tb?.();
       this.vitals(x, y0, w, lw);
@@ -42673,7 +42795,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       const k = this.k, f = k.f, rp = this.s.g.rpg, D12 = PATHS[i], E = D12.earn, G6 = rp.sum ? step2(rp, i) : { t: "Learn any other Path first", s: "Then come back to this one." };
       f.draw("How to get it", X2, y, C5.gold);
       y += 10;
-      y = k.para(E.how, X2, y, iw, C5.cream, 9, "main", 2) + 3;
+      y = k.snug(E.how, X2, y, iw, C5.cream, 2) + 3;
       k.r.rect(X2, y, 2, 19, D12.color);
       f.draw(G6.t, X2 + 6, y, D12.color);
       f.draw(rp.flag("tr_" + D12.key) ? "You are here." : `${E.where}.`, X2 + 6, y + 10, C5.dim);
@@ -42686,7 +42808,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       let q = y0 + 6;
       f.draw(P13.name, x2, q, 16777215, "bold");
       q += 11;
-      f.draw(rp.sum ? `${threatName(rp.sum)}, threat ${rp.sum}` : "Just a pigeon", x2, q, C5.gold);
+      k.fit(rp.sum ? `${threatName(rp.sum)}, threat ${rp.sum}` : "Just a pigeon", x2, q, w2, C5.gold);
       q += 14;
       for (const [a, b] of [["Health", String(B6.maxHp)], ["Crit", `${Math.round(B6.crit * 100)}%`], ["Attack speed", `${Math.round(B6.atkSpd * 100)}%`], ["Move speed", `${Math.round(B6.move * 100)}%`], ["Paths learned", `${P13.paths.filter((p) => p.rank > 0).length}/${NP}`]]) {
         f.draw(a, x2, q, C5.dim);
@@ -42815,17 +42937,37 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       let y = 216;
       if (!own.length) k.para(`Raise two different Paths to rank 3 and they start to leak into each other. There are ${FUSIONS.length} combinations.`, 14, y, W3 - 40, C5.dim);
       else {
-        const pg = Math.ceil(own.length / 4), at7 = (s2.data.fp ?? 0) % pg;
-        if (pg > 1 && k.btn("fpg", 66, 202, 62, 11, `More (${at7 + 1}/${pg})`, { al: 1 })) s2.data.fp = at7 + 1;
-        own.slice(at7 * 4, at7 * 4 + 4).forEach((u) => {
+        const flow = (u) => {
+          const L3 = [""], x0 = 50 + f.width(u.name);
+          for (const w of u.desc.split(" ")) {
+            const i = L3.length - 1, t = L3[i] ? L3[i] + " " + w : w;
+            if (f.width(t) > W3 - 12 - (i ? 44 : x0)) L3.push(w);
+            else L3[i] = t;
+          }
+          return { u, L: L3, x0 };
+        }, pages = [[]];
+        let left = 4;
+        for (const e of own.map(flow)) {
+          if (e.L.length > left && left < 4) {
+            pages.push([]);
+            left = 4;
+          }
+          pages[pages.length - 1].push(e);
+          left -= e.L.length;
+        }
+        const pg = pages.length, at7 = (s2.data.fp ?? 0) % pg;
+        if (pg > 1 && k.btn("fpg", 66, 202, 74, 11, `More (${at7 + 1}/${pg})`, { al: 1 })) s2.data.fp = at7 + 1;
+        for (const { u, L: L3, x0 } of pages[at7]) {
           r2(k, u.a, u.b, 14, y - 2);
           f.draw(u.name, 44, y, 16777215);
-          f.draw(u.desc, 50 + f.width(u.name), y, C5.dim);
-          y += 10;
-        });
+          for (const [i, l] of L3.entries()) {
+            if (l) f.draw(l, i ? 44 : x0, y, C5.dim);
+            y += 10;
+          }
+        }
       }
     }
-    t_quests(_s) {
+    t_quests(s2) {
       const k = this.k, W3 = k.W, H3 = k.H, f = k.f, rp = this.s.g.rpg, G6 = rp.goal(), P13 = rp.p, w = W3 / 2 - 18, two = !!rp.flag("act2");
       k.box(12, 34, w, 62);
       f.draw(two ? "PART TWO: THE UPPER CRUST" : "PART ONE: THE LOAF", 20, 40, C5.gold, "bold");
@@ -42833,15 +42975,16 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       k.para(G6.s, 20, yb + 1, w - 16, C5.dim, 10, "main", 3);
       f.draw("ERRANDS", 14, 104, C5.gold, "bold");
       let y = 116;
-      const A2 = rp.activeQuests(), TL = rp.tales(), room = Math.floor((H3 - 20 - y) / 20);
+      const A2 = rp.activeQuests(), TL = rp.tales(), room = Math.floor((H3 - 14 - y) / 20), pg = Math.max(1, Math.ceil((A2.length + TL.length) / room)), at7 = (s2.data.ep ?? 0) % pg, from = at7 * room;
+      if (pg > 1 && k.btn("epg", 74, 102, 62, 11, `More (${at7 + 1}/${pg})`, { al: 1 })) s2.data.ep = at7 + 1;
       if (!A2.length && !TL.length) y = k.para("None. People with a ! have opinions about how you spend your time.", 14, y, w, C5.dim);
-      for (const { q, n: n2 } of A2.slice(0, Math.max(2, room - TL.length))) {
-        f.draw(q.name, 14, y, n2 >= q.need ? C5.green : C5.cream);
+      for (const { q, n: n2 } of A2.slice(from, from + room)) {
+        k.fit(q.name, 14, y, w - 10 - f.width(`${n2}/${q.need}`), n2 >= q.need ? C5.green : C5.cream);
         f.draw(`${n2}/${q.need}`, 12 + w - 4, y, n2 >= q.need ? C5.green : C5.gold, "main", { al: 2 });
-        f.draw(n2 >= q.need ? `Return to ${NPC_NAMES[q.giver][0]}` : q.desc, 20, y + 9, C5.dim);
+        k.fit(n2 >= q.need ? `Return to ${NPC_NAMES[q.giver][0]}` : q.desc, 20, y + 9, w - 10, C5.dim);
         y += 20;
       }
-      for (const { i, S: S6 } of TL.slice(0, Math.max(0, Math.floor((H3 - 20 - y) / 20)))) {
+      for (const { i, S: S6 } of TL.slice(Math.max(0, from - A2.length), Math.max(0, from + room - A2.length))) {
         const on = rp.flag("track") === i + 1, h2 = k.hot("tl" + i, 11, y - 3, w, 20);
         if (h2.f) k.r.rect(11, y - 3, w, 20, 3943508);
         if (h2.ok) {
@@ -42851,7 +42994,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         k.r.spr(k.emb[i], 14, y - 1);
         f.draw(S6.c.name, 27, y, PATHS[i].color);
         f.draw(on ? "ON THE ARROW" : h2.f ? "point me at it" : S6.c.duel ? "DUEL" : `${S6.got}/${S6.c.need}`, 12 + w - 4, y, on ? 16777215 : S6.state === "done" ? C5.green : C5.gold, "main", { al: 2 });
-        f.draw(S6.state === "done" || S6.c.duel ? `See ${NPC_NAMES[PATHS[i].master][0]}` : S6.c.desc, 27, y + 9, C5.dim);
+        k.fit(S6.state === "done" || S6.c.duel ? `See ${NPC_NAMES[PATHS[i].master][0]}` : S6.c.desc, 27, y + 9, w - 18, C5.dim);
         y += 20;
       }
       const x = W3 / 2 + 8;
@@ -42916,7 +43059,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       const G6 = k.pick("g", x, y, w, "Deaths", gi, ["GORY", "CLEAN", "SILLY"]);
       if (G6 !== gi) this.s.setGore(g[G6]);
       y += 13;
-      f.draw(["Blood, giblets, feathers. Surprisingly graphic, for poultry.", "No blood or gore. Enemies burst into feathers and leave.", "No blood or gore. Balloons, confetti, rubber ducks, honking."][G6], x + w * 0.46, y + 1, C5.faint, "tiny");
+      f.draw(["Blood, giblets, feathers. Surprisingly graphic, for poultry.", "No blood or gore. Enemies burst into feathers and leave.", "No blood or gore. Balloons, confetti, rubber ducks, honking."][G6], x + w - 4, y + 1, C5.faint, "tiny", { al: 2 });
       y += 10;
       const sl = (id, l, key, lo, hi, st3, fm) => {
         const v = k.slide(id, x, y, w, l, S5[key], lo, hi, st3, fm);
@@ -43150,7 +43293,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
         for (const [c2, l] of leg) {
           r.rect(sx, yy + 1, 5, 5, C5.ink);
           r.rect(sx + 1, yy + 2, 3, 3, c2);
-          f.draw(l, sx + 10, yy, C5.dim);
+          k.fit(l, sx + 10, yy, sw - 10, C5.dim);
           yy += 9;
         }
         r.spr(k.skullR, sx - 1, yy, false, 1, 16747130);
@@ -43160,8 +43303,8 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
           tip = G6.t;
           sub = G6.s;
         }
-        yy = k.para(tip, sx, yy, sw, 16777215) + 2;
-        k.para(sub, sx, yy, sw, C5.dim, 10, "main", Math.max(0, Math.floor((H3 - 28 - yy) / 10)));
+        yy = k.snug(tip, sx, yy, sw, 16777215, 3) + 3;
+        k.snug(sub, sx, yy, sw, C5.dim, Math.max(0, Math.floor((H3 - 26 - yy) / 9)));
       }
       if (this.back() || s2.t > 5 && k.d.hitAct("map")) {
         this.pop();
@@ -43250,8 +43393,9 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       if (t > 20) {
         f.draw("SQUAB'D", W3 / 2, 72, 16777215, "bold", { al: 1, sc: 4, grad: 16747130, out: C5.ink });
         f.draw(s2.data.l, W3 / 2, 118, C5.cream, "main", { al: 1, out: C5.ink });
-        f.draw(`Taken out by ${s2.data.by}.${s2.data.lost ? ` You dropped ${fmt(s2.data.lost)} crumbs. They are where you left you.` : ""}`, W3 / 2, 131, C5.dim, "main", { al: 1, out: C5.ink });
-        f.wrap(s2.data.tip, 340).forEach((l, i) => f.draw(l, W3 / 2, 156 + i * 10, C5.gold, "main", { al: 1, out: C5.ink }));
+        const by = f.wrap(`Taken out by ${s2.data.by}.${s2.data.lost ? ` You dropped ${fmt(s2.data.lost)} crumbs. They are where you left you.` : ""}`, W3 - 40);
+        by.forEach((l, i) => f.draw(l, W3 / 2, 131 + i * 10, C5.dim, "main", { al: 1, out: C5.ink }));
+        f.wrap(s2.data.tip, 340).forEach((l, i) => f.draw(l, W3 / 2, 146 + by.length * 10 + i * 10, C5.gold, "main", { al: 1, out: C5.ink }));
       }
       if (t > 50 && k.btn("up", W3 / 2 - 60, H3 - 66, 120, 20, "GET BACK UP", { al: 1, big: true })) {
         this.pop();
@@ -43267,7 +43411,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       L3.ch = (L3.ch ?? 0) + k.dt * 0.6;
       const full = L3.ch > story[i].length;
       let n2 = Math.floor(L3.ch);
-      const wr = f.wrap(story[i], 330);
+      const wr = L3.end ? [] : f.wrap(story[i], 330);
       wr.forEach((l, j) => {
         f.draw(l.slice(0, Math.max(0, n2)), W3 / 2 - f.width(l) / 2, 150 + j * 12, C5.cream);
         n2 -= l.length + 1;
@@ -43276,7 +43420,8 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       k.vfx(24 /* Glow */, W3 / 2, 96, 240, 130, 0, RAMP.gold, 1, 0, 0.9, 0.5);
       if (L3.c === 2 && !L3.two) k.bird("pv", lookOf({ ...P13.look, chonk: 1.6, legs: 0.6 }), "bird", "idle", W3 / 2, 132, 4);
       else k.bird("pv", pv, "bird", L3.c ? "dance" : "raise", W3 / 2 - 4, 126, 3);
-      if (L3.two) k.scaled(this.s.view.s.jar, W3 / 2 - 24, 14 + Math.sin(k.t * 2) * 3, 3);
+      if (L3.end) {
+      } else if (L3.two) k.scaled(this.s.view.s.jar, W3 / 2 - 24, 14 + Math.sin(k.t * 2) * 3, 3);
       else if (!L3.c || L3.c === 1) k.scaled(this.s.view.s.slice, W3 / 2 - 24, 14 + Math.sin(k.t * 2) * 3, 3);
       if (i < story.length - 1 || L3.c && !L3.end) {
         if (full && (k.t * 3 | 0) % 2) f.draw("▼", W3 / 2, 200, C5.gold, "main", { al: 1 });
@@ -43337,7 +43482,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       f.draw(L3.two ? "THE END, AGAIN" : "THE END, SUCH AS IT IS", W3 / 2, 40, 16777215, "bold", { al: 1, sc: 2, grad: C5.gold, out: C5.ink });
       const S5 = P13.stats;
       [`${P13.name}, ${threatName(rp.sum)}`, `${time(P13.time)} played. ${fmt(S5.kills ?? 0)} defeated. ${S5.deaths ?? 0} deaths. ${S5.d_civic ?? 0} pedestrians, regrettably.`, "", ...L3.two || rp.flag("act2") ? ["The city stays open. Bounties, The Pit, the other Paths.", "When you want it to hurt, ask Gregory to begin again."] : ["That is the end of PART ONE.", "Tomorrow morning, Gregory would like a word."]].forEach((l, j) => f.draw(l, W3 / 2, 78 + j * 13, j ? C5.cream : C5.gold, "main", { al: 1, out: C5.ink }));
-      if (k.btn("ok", W3 / 2 - 60, H3 - 50, 120, 18, "KEEP PIGEONING", { al: 1, big: true })) {
+      if (k.btn("ok", W3 / 2 - 74, H3 - 50, 148, 18, "KEEP PIGEONING", { al: 1, big: true })) {
         rp.save();
         this.pop();
       }
@@ -44392,7 +44537,7 @@ Both left feet. A note reads: "WHY WON'T IT GO ON THE OTHER ONE. T.A.E."`]], ["T
       this.view.render(g, dt);
       r.begin("ui");
       if (this.mode === "play") {
-        if (!["map", "draft", "pause", "wardrobe", "settings", "keys", "help", "ending", "forget"].includes(this.scr.top?.kind ?? "")) {
+        if (!["map", "draft", "pause", "wardrobe", "settings", "keys", "help", "ending", "forget", "death", "board", "reels", "captcha"].includes(this.scr.top?.kind ?? "")) {
           k.active = false;
           this.hud.draw(g, this.mv, !!this.scr.top);
           k.active = !!this.scr.top && !this.fadeFn;
